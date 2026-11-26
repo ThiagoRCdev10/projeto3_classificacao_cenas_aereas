@@ -1,0 +1,7 @@
+experimento,arquivo,classe_real,classe_prevista,confianca,correto
+CNN-A-256,dados/raw/NWPU-RESISC45/airport/airport_080.jpg,airport,circular_farmland,0.5789041519165039,False
+CNN-A-256,dados/raw/NWPU-RESISC45/airport/airport_081.jpg,airport,river,0.710803747177124,False
+CNN-A-256,dados/raw/NWPU-RESISC45/airport/airport_103.jpg,airport,storage_tank,0.5385268330574036,False
+CNN-A-256,dados/raw/NWPU-RESISC45/airport/airport_125.jpg,airport,mountain,0.6829021573066711,False
+CNN-A-256,dados/raw/NWPU-RESISC45/airport/airport_135.jpg,airport,river,0.6412659287452698,False
+CNN-A-256,dados/raw/NWPU-RESISC45/airport/airport_147.jpg,airport,desert,0.6982297897338867,False

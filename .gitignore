@@ -1,0 +1,13 @@
+﻿# Ambiente virtual e arquivos temporários
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Dataset original: obtido separadamente
+dados/raw/*
+!dados/raw/README.md
+
+# Arquivos temporários do sistema
+.DS_Store
+Thumbs.db
