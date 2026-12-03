@@ -11,3 +11,5 @@ dados/raw/*
 # Arquivos temporários do sistema
 .DS_Store
 Thumbs.db
+
+*.keras

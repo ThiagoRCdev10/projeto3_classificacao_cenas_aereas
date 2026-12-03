@@ -1,322 +1,156 @@
 # Projeto 3 — Classificação de Cenas Aéreas (NWPU-RESISC45)
 
-Projeto desenvolvido em Python para classificação de imagens de sensoriamento remoto utilizando redes neurais artificiais. O trabalho utiliza um recorte de 10 classes do conjunto de dados NWPU-RESISC45 e compara seis experimentos: dois modelos MLP e quatro modelos CNN, considerando as resoluções de 128×128 e 256×256 pixels.
+Projeto desenvolvido em Python para a disciplina de Ciência de Dados (Unidade III — Redes Neurais e Deep Learning) da Universidade de Fortaleza (Unifor). O trabalho utiliza um recorte balanceado de 10 classes do conjunto de dados NWPU-RESISC45 e compara seis experimentos obrigatórios — duas arquiteturas MLP e duas arquiteturas CNN avaliadas em duas resoluções (128×128 e 256×256 pixels).
 
-O projeto contempla inventário e inspeção das imagens, identificação de duplicatas, divisão dos dados, treinamento, avaliação, geração de métricas, matrizes de confusão, curvas de aprendizagem e previsões.
+**Equipe (Grupo A):** Alípio Rollo Júnior, Arthur Victor, José Otávio e Thiago Rabelo Cavalcante.
+
+---
 
 ## 1. Objetivo
 
-Desenvolver e comparar diferentes arquiteturas de redes neurais para classificação automática de cenas aéreas, analisando o desempenho dos modelos em diferentes resoluções de imagem.
+Investigar como a família de arquitetura (MLP vs. CNN) e a resolução espacial das imagens (128×128 vs. 256×256) afetam o desempenho de classificação de cenas aéreas e em que medida os ganhos justificam o custo computacional.
 
-Foram utilizados seis experimentos:
+Experimentos executados (todos iniciados do zero, sem pesos pré-treinados):
+- `MLP-A-128` e `MLP-B-128` (entrada RGB 128×128 convertida em vetor)
+- `CNN-A-128` e `CNN-B-128` (entrada RGB 128×128)
+- `CNN-A-256` e `CNN-B-256` (mesmas arquiteturas CNN com entrada RGB 256×256)
 
-- MLP-A-128
-- MLP-B-128
-- CNN-A-128
-- CNN-B-128
-- CNN-A-256
-- CNN-B-256
+---
 
-Todos os modelos foram treinados sem utilização de pesos pré-treinados.
+## 2. Dataset e Classes Utilizadas
 
-## 2. Classes utilizadas
+O recorte utiliza exclusivamente 10 classes do conjunto **NWPU-RESISC45** (700 imagens RGB de 256×256 pixels por classe, totalizando **7.000 imagens**), mantidas na ordem fixa abaixo em todo o pipeline:
 
-O projeto utiliza 10 classes do conjunto NWPU-RESISC45:
+| ID | Pasta original | Classe |
+|---:|---|---|
+| 0 | `airport` | Aeroporto |
+| 1 | `beach` | Praia |
+| 2 | `circular_farmland` | Áreas agrícolas circulares |
+| 3 | `dense_residential` | Área residencial densa |
+| 4 | `desert` | Deserto |
+| 5 | `forest` | Floresta |
+| 6 | `harbor` | Porto |
+| 7 | `mountain` | Montanha |
+| 8 | `river` | Rio |
+| 9 | `storage_tank` | Tanques de armazenamento |
 
-| Identificador | Classe |
-|---|---|
-| `airport` | Aeroporto |
-| `beach` | Praia |
-| `circular_farmland` | Áreas agrícolas circulares |
-| `dense_residential` | Área residencial densa |
-| `desert` | Deserto |
-| `forest` | Floresta |
-| `harbor` | Porto |
-| `mountain` | Montanha |
-| `river` | Rio |
-| `storage_tank` | Tanques de armazenamento |
+### Como obter os dados brutos
+As imagens originais não são versionadas no repositório. Para reproduzir o projeto:
+1. Baixe o dataset oficial **NWPU-RESISC45** pelo catálogo do TensorFlow Datasets (`https://www.tensorflow.org/datasets/catalog/resisc45`) ou link oficial do OneDrive dos autores.
+2. Extraia exclusivamente as 10 pastas listadas acima dentro de `dados/raw/NWPU-RESISC45/`.
 
-Foram utilizadas 7.000 imagens, correspondendo a 700 imagens por classe.
+---
 
-## 3. Tecnologias utilizadas
+## 3. Modelos Salvos (Avaliação sem Retreinar)
 
-- Python 3.11
-- TensorFlow 2.17.1
-- NumPy
-- Pandas
-- Pillow
-- Matplotlib
-- Seaborn
-- Scikit-learn
+Como os checkpoints das MLPs ultrapassam o limite de 100 MB por arquivo do GitHub (~151 MB e ~304 MB), todos os seis modelos treinados (`melhor.keras`) e seus respectivos históricos (`historico.csv`) estão hospedados publicamente no Google Drive:
 
-O desenvolvimento e a execução foram realizados no Visual Studio Code, em ambiente virtual Python.
+- **Download dos 6 modelos treinados:** [Pasta `modelos/` no Google Drive](https://drive.google.com/drive/folders/1DIpiK05in4fj8utLvwEd_xGrNmhJ50WC?usp=sharing)
 
-## 4. Organização do projeto
+Para avaliar os modelos sem treinar novamente, baixe as 6 subpastas e coloque-as dentro da pasta `modelos/` na raiz do projeto, mantendo a estrutura `modelos/<EXPERIMENTO>/melhor.keras`.
+
+---
+
+## 4. Organização do Repositório
 
 ```text
 projeto3_classificacao_cenas_aereas/
-│
 ├── config.py
+├── gerar_paineis_artigo.py
 ├── requirements.txt
 ├── README.md
 ├── .gitignore
-│
 ├── dados/
-│   ├── raw/
-│   │   └── NWPU-RESISC45/
-│   │       ├── airport/
-│   │       ├── beach/
-│   │       ├── circular_farmland/
-│   │       ├── dense_residential/
-│   │       ├── desert/
-│   │       ├── forest/
-│   │       ├── harbor/
-│   │       ├── mountain/
-│   │       ├── river/
-│   │       └── storage_tank/
-│   │
-│   └── splits/
-│       └── splits.csv
-│
+│   ├── raw/NWPU-RESISC45/         # Imagens originais (fora do Git)
+│   └── splits/splits.csv          # Partições salvas com caminhos relativos
 ├── src/
-│   ├── __init__.py
-│   ├── preparar_dados.py
-│   ├── dataset.py
-│   ├── modelos.py
-│   ├── treinar.py
-│   ├── avaliar.py
-│   └── utils.py
-│
-├── modelos/
-│   ├── MLP-A-128/
-│   ├── MLP-B-128/
-│   ├── CNN-A-128/
-│   ├── CNN-B-128/
-│   ├── CNN-A-256/
-│   └── CNN-B-256/
-│
+│   ├── preparar_dados.py          # Inventário, hashes SHA-256, duplicatas e splits
+│   ├── dataset.py                 # Pipeline tf.data, normalização e data augmentation
+│   ├── modelos.py                 # Definição das arquiteturas MLP-A/B e CNN-A/B
+│   ├── treinar.py                 # Treinamento, F1MacroCheckpoint e log de custos
+│   ├── avaliar.py                 # Avaliação no teste, métricas e matrizes
+│   └── utils.py                   # Semente global e hash SHA-256
+├── modelos/                       # Checkpoints .keras e historico.csv (via Google Drive)
 ├── resultados/
 │   ├── inventario.csv
+│   ├── imagens_invalidas.csv
 │   ├── duplicatas.csv
 │   ├── contagens_particoes.csv
 │   ├── experimentos.csv
+│   ├── experimentos_backup.csv
 │   ├── metricas_resumo.csv
 │   ├── metricas_por_classe.csv
 │   ├── previsoes_teste.csv
-│   ├── resultados_finais.csv
 │   ├── seis_erros_modelo_referencia.csv
-│   └── figuras/
-│
+│   └── figuras/                   # Exemplos, comparação 128×256, curvas, matrizes e erros
 └── docs/
-    └── LEIA-ME-ENTREGAS.md
+    ├── artigo.pdf
+    └── pitch.pdf
 ```
 
-Os arquivos de históricos e modelos treinados ficam dentro das respectivas pastas em `modelos/`. Os gráficos e matrizes de confusão ficam em `resultados/figuras/`.
+---
 
-**Observação sobre os dados:** o conjunto bruto de imagens deve ser obtido separadamente, respeitando as condições de acesso e distribuição do dataset. Para reproduzir os experimentos, organize as dez pastas de classes dentro de `dados/raw/NWPU-RESISC45/`.
+## 5. Preparação dos Dados e Prevenção de Vazamento
 
-## 5. Preparação dos dados
+- **Integridade:** 7.000 imagens válidas, 0 arquivos inválidos, todas em RGB 256×256.
+- **Duplicatas (SHA-256):** Identificados 12 arquivos com hash repetido (6 pares exatos), todos concentrados na classe `airport`, sem sobreposição entre classes.
+- **Particionamento:** Caminhos ordenados antes do sorteio; divisão estratificada por classe via `GroupShuffleSplit` (semente `42`) mantendo hashes idênticos na mesma partição:
+  - **Treino:** 4.890 imagens (69,86% — 489 por classe)
+  - **Validação:** 1.050 imagens (15,00% — 105 por classe)
+  - **Teste:** 1.060 imagens (15,14% — 106 por classe)
+  *(A diferença de 1 imagem por classe em relação a 490/105/105 decorre do arredondamento interno do `GroupShuffleSplit(train_size=0.70)` sobre 700 amostras.)*
+- **Pré-processamento:** Conversão para RGB, redimensionamento a partir do original e normalização para `[0, 1]` (`/255.0`). Embaralhamento e aumento de dados (espelhamento horizontal e brilho aleatório `±0.08`) aplicados **exclusivamente no conjunto de treino**.
 
-A preparação foi realizada pelo módulo `src.preparar_dados`.
+---
 
-Foram obtidos os seguintes resultados:
+## 6. Protocolo Experimental e Hardware
 
-| Informação | Quantidade |
-|---|---:|
-| Imagens válidas | 7.000 |
-| Imagens inválidas | 0 |
-| Classes | 10 |
-| Imagens por classe | 700 |
-| Grupos de arquivos com hashes duplicados | 12 |
+- **Otimizador e Perda:** `Adam` (`learning_rate = 0,001`) e `sparse_categorical_crossentropy`.
+- **Lote e Parada:** `batch_size = 32`, limite de `40` épocas, parada antecipada com paciência `7` monitorando o **F1 macro de validação** (`F1MacroCheckpoint`).
+- **Preservação nas CNNs:** Uso de `GlobalAveragePooling2D` antes da classificação, preservando exatamente a mesma quantidade de parâmetros entre 128×128 e 256×256 (`66.794` na CNN-A e `306.154` na CNN-B).
+- **Ambiente e Hardware:** Python 3.11, TensorFlow `2.17.1`, AMD Ryzen 7 5700X (8 cores, 3.40 GHz), 64 GB RAM e Nvidia GeForce RTX 4060 (8 GB). Como o TensorFlow 2.17 no Windows nativo executa em CPU, todos os tempos refletem processamento em CPU (incluindo a validação de F1 macro ao final de cada época).
 
-A divisão dos dados foi realizada de forma estratificada, utilizando a semente aleatória 42.
+---
 
-| Partição | Imagens | Percentual |
-|---|---:|---:|
-| Treinamento | 4.890 | 69,86% |
-| Validação | 1.050 | 15,00% |
-| Teste | 1.060 | 15,14% |
-| **Total** | **7.000** | **100%** |
+## 7. Resumo dos Resultados (Validação, Teste e Custo)
 
-A pequena diferença em relação à proporção exata de 70/15/15 decorre do tratamento dos grupos de imagens duplicadas.
+| Experimento | Parâmetros | Tamanho (MB) | Épocas (Melhor) | F1 Validação | Acurácia Teste | F1 Teste | Tempo Total | Tempo / Época |
+|---|---:|---:|:---:|---:|---:|---:|---:|---:|
+| `MLP-A-128` | 12.585.738 | 151,05 | 32 (25) | 0,1905 | 0,2670 | 0,1885 | 415,95 s | 13,00 s |
+| `MLP-B-128` | 25.302.282 | 303,66 | 8 (1) | 0,3232 | 0,3764 | 0,3299 | 194,32 s | 24,29 s |
+| `CNN-A-128` | 66.794 | 0,88 | 17 (10) | 0,7745 | 0,7604 | 0,7585 | 1.269,79 s | 74,69 s |
+| `CNN-B-128` | 306.154 | 3,78 | 14 (7) | 0,7745 | 0,7708 | 0,7633 | 1.283,76 s | 91,70 s |
+| **`CNN-A-256`** | **66.794** | **0,88** | **33 (26)** | **0,8442** | **0,8387** | **0,8379** | **10.617,42 s** | **321,74 s** |
+| `CNN-B-256` | 306.154 | 3,78 | 20 (13) | 0,8197 | 0,8047 | 0,8043 | 8.025,44 s | 401,27 s |
 
-### Processamento das imagens
+*Nota: Uma execução preliminar da `MLP-A-128` que colapsou na época 1 (`F1 = 0,0182`) foi registrada separadamente em `resultados/experimentos_backup.csv`.*
 
-O processamento contempla:
+---
 
-- Conversão das imagens para RGB.
-- Redimensionamento para 128×128 ou 256×256 pixels.
-- Normalização dos pixels para o intervalo de 0 a 1.
-- Embaralhamento dos dados de treinamento.
-- Aumento de dados somente na partição de treinamento, utilizando inversão horizontal e alteração aleatória de brilho.
-- Verificação de duplicatas por meio de hashes.
+## 8. Como Executar
 
-A validação e o teste não recebem aumento de dados.
-
-## 6. Configuração dos experimentos
-
-As configurações gerais estão definidas em `config.py`.
-
-| Parâmetro | Valor |
-|---|---|
-| Semente aleatória | 42 |
-| Batch size | 32 |
-| Épocas máximas | 40 |
-| Taxa de aprendizagem | 0,001 |
-| Early stopping | Paciência 7 |
-| Otimizador | Conforme implementação dos modelos |
-| Métrica de seleção | F1-score macro da validação |
-
-As arquiteturas MLP-A e MLP-B apresentam diferenças estruturais. O mesmo ocorre entre CNN-A e CNN-B.
-
-As arquiteturas CNN utilizam `GlobalAveragePooling2D`. Para cada arquitetura CNN, a estrutura é mantida entre as resoluções de 128×128 e 256×256, alterando-se apenas a resolução de entrada.
-
-Cada experimento utiliza pesos inicializados novamente, sem pré-treinamento.
-
-## 7. Resultados dos experimentos
-
-Os seis modelos foram avaliados utilizando o mesmo conjunto de teste, composto por 1.060 imagens.
-
-### Métricas de teste
-
-| Experimento | Acurácia | F1-score macro |
-|---|---:|---:|
-| MLP-A-128 | 0,2670 | 0,1885 |
-| MLP-B-128 | 0,3764 | 0,3299 |
-| CNN-A-128 | 0,7604 | 0,7585 |
-| CNN-B-128 | 0,7708 | 0,7633 |
-| CNN-A-256 | **0,8387** | **0,8379** |
-| CNN-B-256 | 0,8047 | 0,8043 |
-
-### Comparação dos modelos
-
-Os resultados mostram que os modelos CNN apresentaram desempenho superior aos modelos MLP na classificação das cenas aéreas.
-
-Entre os experimentos realizados, o CNN-A-256 apresentou os melhores resultados no conjunto de teste, alcançando aproximadamente 83,87% de acurácia e F1-score macro de 0,8379.
-
-O aumento da resolução de entrada também apresentou resultados positivos para a arquitetura CNN-A, que passou de 0,7585 de F1-score macro em 128×128 para 0,8379 em 256×256.
-
-Os modelos MLP apresentaram desempenho inferior aos modelos convolucionais, indicando que, neste conjunto de dados, a extração espacial de características realizada pelas CNNs foi mais adequada à tarefa de classificação.
-
-### Modelo de referência
-
-O CNN-A-256 foi selecionado como modelo de referência pelo procedimento de seleção baseado no F1-score macro da validação.
-
-Seus resultados no conjunto de teste foram:
-
-- Acurácia: 83,87%.
-- F1-score macro: 0,8379.
-- Quantidade de parâmetros: 66.794.
-- Tamanho do arquivo do modelo: aproximadamente 878 KB.
-
-Os resultados apresentados nesta seção correspondem ao conjunto de teste. A seleção do modelo de referência foi realizada com base na validação.
-
-## 8. Como executar o projeto
-
-### 8.1. Criar o ambiente virtual
-
-Instale Python 3.11 (64 bits) e abra a pasta do projeto no Visual Studio Code.
-
-No terminal PowerShell, execute:
-
+### 8.1. Ambiente virtual e dependências
 ```powershell
 py -3.11 -m venv .venv
-```
-
-Ative o ambiente:
-
-```powershell
 .\.venv\Scripts\Activate.ps1
-```
-
-Caso o PowerShell bloqueie a ativação:
-
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\.venv\Scripts\Activate.ps1
-```
-
-### 8.2. Instalar as dependências
-
-```powershell
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 8.3. Preparar os dados
-
+### 8.2. Ordem de execução
 ```powershell
 python -m src.preparar_dados
-```
-
-Esse comando realiza o inventário, a inspeção das imagens, a identificação de duplicatas e a criação das partições.
-
-### 8.4. Treinar os modelos
-
-Para executar os seis experimentos:
-
-```powershell
 python -m src.treinar
-```
-
-Para executar somente um experimento:
-
-```powershell
-python -m src.treinar --somente MLP-A-128
-```
-
-Os modelos treinados e os históricos são salvos nas respectivas pastas em `modelos/`.
-
-**Atenção:** o treinamento completo pode levar várias horas, dependendo do hardware utilizado.
-
-### 8.5. Avaliar os modelos
-
-Após o treinamento:
-
-```powershell
 python -m src.avaliar
+python gerar_paineis_artigo.py
 ```
-
-O módulo gera as métricas de teste, relatórios por classe, previsões, matrizes de confusão e demais resultados da avaliação.
-
-## 9. Arquivos de resultados
-
-Os principais arquivos gerados pelo projeto são:
-
-| Arquivo | Descrição |
-|---|---|
-| `inventario.csv` | Inventário das imagens utilizadas. |
-| `duplicatas.csv` | Registro de duplicatas identificadas. |
-| `contagens_particoes.csv` | Quantidade de imagens em cada partição. |
-| `experimentos.csv` | Histórico dos experimentos e seus custos. |
-| `metricas_resumo.csv` | Métricas gerais dos modelos. |
-| `metricas_por_classe.csv` | Métricas individuais por classe. |
-| `previsoes_teste.csv` | Previsões dos seis modelos no teste. |
-| `resultados_finais.csv` | Resultados consolidados. |
-| `seis_erros_modelo_referencia.csv` | Registro dos erros do modelo de referência. |
-
-A pasta `resultados/figuras/` contém exemplos das classes, curvas de aprendizagem, matrizes de confusão e matrizes normalizadas.
-
-O arquivo `previsoes_teste.csv` contém 1.060 previsões para cada um dos seis modelos, totalizando 6.360 registros.
-
-## 10. Considerações finais
-
-O projeto permitiu comparar arquiteturas MLP e CNN na classificação de cenas aéreas, utilizando duas resoluções de entrada.
-
-Os resultados demonstraram melhor desempenho das arquiteturas convolucionais, especialmente do CNN-A-256, que obteve o maior F1-score macro e a maior acurácia no conjunto de teste.
-
-A comparação também evidencia que a resolução de entrada pode influenciar o desempenho dos modelos, embora implique maior custo computacional.
-
-Os resultados devem ser interpretados considerando o recorte de dez classes utilizado e as configurações específicas dos experimentos.
-
-## 11. Referência do conjunto de dados
-
-CHENG, G. et al. (2017). *Learning Rich Features from Remote Sensing Images by Exploring Orientation- and Spatial-Related Information*. Trabalho relacionado ao conjunto de dados NWPU-RESISC45.
-
-Consulte a publicação original para completar os dados bibliográficos exigidos e utilize as referências efetivamente consultadas no artigo acadêmico.
+*(Para apenas avaliar os checkpoints já baixados do Google Drive, basta executar `python -m src.avaliar` e `python gerar_paineis_artigo.py`.)*
 
 ---
 
-**Projeto 3 — Classificação de Cenas Aéreas**
+## 9. Referências
 
-Desenvolvido em Python utilizando TensorFlow e o conjunto de dados NWPU-RESISC45.
+- CHENG, Gong; HAN, Junwei; LU, Xiaoqiang. Remote sensing image scene classification: benchmark and state of the art. *Proceedings of the IEEE*, v. 105, n. 10, p. 1865-1883, 2017. DOI: 10.1109/JPROC.2017.2675998.
+- TENSORFLOW. *Image classification*. Disponível em: https://www.tensorflow.org/tutorials/images/classification.
+- KERAS. *GlobalAveragePooling2D layer*. Disponível em: https://keras.io/api/layers/pooling_layers/global_average_pooling2d/.
+- SCIKIT-LEARN. *Model evaluation: classification metrics*. Disponível em: https://scikit-learn.org/stable/modules/model_evaluation.html.
